@@ -1,0 +1,58 @@
+class KanjiData:
+    def __init__(self, kanji, stroke, challenge_count, correct_count, incorrect_count):
+        self.kanji = kanji
+        self.stroke = stroke
+        self.challenge_count = challenge_count
+        self.correct_count = correct_count
+        self.incorrect_count = incorrect_count
+
+class StrokeManager:
+    def __init__(self):
+        self.kanji_data = {}
+
+    def load_from_file(self, file_path):
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                for line in f:
+                    cols = line.strip().split()
+                    kanji = cols[0]
+                    stroke = cols[1]
+                    challenge_count = 0 if len(cols) < 3 else int(cols[2])
+                    correct_count = 0 if len(cols) < 4 else int(cols[3])
+                    incorrect_count = 0 if len(cols) < 5 else int(cols[4])
+
+                    kanji_data = KanjiData(kanji, stroke, challenge_count, correct_count, incorrect_count)
+
+                    self.kanji_data[kanji] = kanji_data
+
+        except FileNotFoundError:
+            print(f"File not found: {file_path}")
+        except Exception as e:
+            print(f"An error occurred: {e}")
+
+    def save_to_file(self, file_path):
+        try:
+            with open(file_path, 'w', encoding='utf-8') as f:
+                kanji_keys = sorted(self.kanji_data.keys())
+
+                for kanji in kanji_keys:
+                    kanji_data = self.kanji_data[kanji]
+                    msg = f"{kanji} {kanji_data.stroke} {kanji_data.challenge_count} {kanji_data.correct_count} {kanji_data.incorrect_count}"
+
+                    f.write(msg + '\n')
+
+        except FileNotFoundError:
+            print(f"File not found: {file_path}")
+        except Exception as e:
+            print(f"An error occurred: {e}")
+
+    def update_challenge(self, kanji, is_correct):
+        if kanji not in self.kanji_data:
+            return
+
+        kanji_entry = self.kanji_data[kanji]
+        kanji_entry.challenge_count += 1
+        if is_correct:
+            kanji_entry.correct_count += 1
+        else:
+            kanji_entry.incorrect_count += 1
