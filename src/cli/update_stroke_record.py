@@ -15,9 +15,16 @@ def main():
     input_text = sys.stdin.read()
     unique_kanji = set(list(input_text))
 
+    rate_diffs = []
     for kanji in unique_kanji:
         is_correct = kanji not in incorrect_kanjis
-        stroke_manager.update_challenge(kanji, is_correct)
+        diff = stroke_manager.update_challenge(kanji, is_correct)
+        if diff is not None:
+            rate_diffs.append(diff)
+
+    rate_diffs.sort()
+    for old_rate, new_rate, kanji in rate_diffs:
+        print(f"{kanji} {old_rate:.2%} -> {new_rate:.2%}")
 
     stroke_manager.save_to_file(db_path)
 

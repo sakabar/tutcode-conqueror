@@ -6,6 +6,10 @@ class KanjiData:
         self.correct_count = correct_count
         self.incorrect_count = incorrect_count
 
+    @property
+    def accuracy(self):
+        return 0.0 if self.challenge_count == 0 else self.correct_count / self.challenge_count
+
 class StrokeManager:
     def __init__(self):
         self.kanji_data = {}
@@ -41,18 +45,32 @@ class StrokeManager:
 
                     f.write(msg + '\n')
 
-        except FileNotFoundError:
-            print(f"File not found: {file_path}")
         except Exception as e:
             print(f"An error occurred: {e}")
 
     def update_challenge(self, kanji, is_correct):
         if kanji not in self.kanji_data:
-            return
+            return None
 
         kanji_entry = self.kanji_data[kanji]
+        old_rate = kanji_entry.accuracy
+
         kanji_entry.challenge_count += 1
         if is_correct:
             kanji_entry.correct_count += 1
         else:
             kanji_entry.incorrect_count += 1
+
+        new_rate = kanji_entry.accuracy
+        return (old_rate, new_rate, kanji_entry.kanji)
+
+
+    def get_poor_kanjis(self, cnt, min_challenge_count=0, acc_limit=None):
+        arr = [ kanji for kanji in self.kanji_data.values() if kanji.challenge_count >= min_challenge_count ]
+
+        if acc_limit is not None:
+            arr = [ kanji for kanji in arr if kanji.accuracy <= acc_limit ]
+
+
+        poor_kanjis = sorted(arr, key=lambda kanji: kanji.accuracy)[:cnt]
+        return [poor_kanji.kanji for poor_kanji in poor_kanjis]
