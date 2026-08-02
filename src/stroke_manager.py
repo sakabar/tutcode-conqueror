@@ -6,9 +6,11 @@ class KanjiData:
         self.correct_count = correct_count
         self.incorrect_count = incorrect_count
 
+        assert challenge_count == correct_count + incorrect_count
+
     @property
     def accuracy(self):
-        return 0.0 if self.challenge_count == 0 else self.correct_count / self.challenge_count
+        return 0.0 if self.challenge_count == 0 else 1.0 * self.correct_count / self.challenge_count
 
 class StrokeManager:
     def __init__(self):
@@ -20,10 +22,11 @@ class StrokeManager:
                 for line in f:
                     cols = line.strip().split()
                     kanji = cols[0]
-                    stroke = cols[1]
-                    challenge_count = 0 if len(cols) < 3 else int(cols[2])
-                    correct_count = 0 if len(cols) < 4 else int(cols[3])
-                    incorrect_count = 0 if len(cols) < 5 else int(cols[4])
+                    _acc = cols[1]
+                    stroke = cols[2]
+                    challenge_count = int(cols[3])
+                    correct_count = int(cols[4])
+                    incorrect_count = int(cols[5])
 
                     kanji_data = KanjiData(kanji, stroke, challenge_count, correct_count, incorrect_count)
 
@@ -41,7 +44,7 @@ class StrokeManager:
 
                 for kanji in kanji_keys:
                     kanji_data = self.kanji_data[kanji]
-                    msg = f"{kanji} {kanji_data.stroke} {kanji_data.challenge_count} {kanji_data.correct_count} {kanji_data.incorrect_count}"
+                    msg = f"{kanji} {kanji_data.accuracy:.3f} {kanji_data.stroke} {kanji_data.challenge_count} {kanji_data.correct_count} {kanji_data.incorrect_count}"
 
                     f.write(msg + '\n')
 

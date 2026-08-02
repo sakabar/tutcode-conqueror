@@ -20,11 +20,14 @@ def main():
         is_correct = kanji not in incorrect_kanjis
         diff = stroke_manager.update_challenge(kanji, is_correct)
         if diff is not None:
-            rate_diffs.append(diff)
+            rate_diffs.append((is_correct, diff))
 
     rate_diffs.sort()
-    for old_rate, new_rate, kanji in rate_diffs:
-        print(f"{kanji} {old_rate:.2%} -> {new_rate:.2%}")
+    for is_correct, (old_rate, new_rate, kanji) in rate_diffs:
+        if is_correct:
+            print(f"{kanji} {old_rate:.2%} o> {new_rate:.2%}")
+        else:
+            print(f"{kanji} {old_rate:.2%} x> {new_rate:.2%}")
 
     stroke_manager.save_to_file(db_path)
 
